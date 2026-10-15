@@ -1,9 +1,11 @@
 __pycache__/
-data/
+/data/
 inbox.csv
 contacts.csv
-output/
-resume_engine/_*.tex
+/output/
+resume_engine/main_gen_*.tex
+resume_engine/jobs/gen_*.tex
+profile/facts.json.bak
 resume_engine/*.aux
 resume_engine/*.log
 .env

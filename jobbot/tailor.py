@@ -6,8 +6,6 @@ from pathlib import Path
 from . import taxonomy as tx
 from .analyzer import analyze, compare, skill_status
 
-EDU = [("St Aloysius Deemed to be University", "MCA (Master of Computer Applications)", "2025 -- 2027 (Expected)"),
-       ("Government First Grade College", "B.Sc.\\ (Computer Science \\& Mathematics), CGPA: 7.7", "2022 -- 2025")]
 CAT_ORDER = ["lang", "frontend", "backend", "db", "ai", "data", "security", "devops", "cs", "mobile"]
 
 def esc(s):
@@ -30,20 +28,28 @@ def _score(skills, concepts):
 def build_state(facts, concepts, status):
     projects = []
     for p in facts["projects"]:
-        bl = [(b, _score(b["skills"], concepts), i) for i, b in enumerate(p["bullets"])]
-        keep = [x for x in bl if x[1] > 0] or bl[:1]
+        if p.get("hide"):
+            continue
+        vis = [(b, i) for i, b in enumerate(p["bullets"]) if not b.get("hide")]
+        bl = [(b, _score(b["skills"], concepts), i) for b, i in vis]
+        if not bl:
+            continue
+        keep = [x for x in bl if x[1] > 0]
         if bl[0] not in keep:
             keep = [bl[0]] + keep                    # always keep the project's headline bullet
         keep = sorted(keep, key=lambda x: x[2])[:3]
-        projects.append({"p": p, "score": _score(p["skills"], concepts), "bullets": keep})
+        projects.append({"p": p, "score": _score(p["skills"], concepts) + (1000 if p.get("pin") else 0), "bullets": keep})
     projects.sort(key=lambda x: -x["score"])
-    projects = projects[:4]
+    projects = projects[:4] if len([x for x in projects if x["score"] >= 1000]) <= 4 else projects
     exp = []
     for e in facts["experience"]:
-        bl = [(b, _score(b["skills"], concepts), i) for i, b in enumerate(e["bullets"])]
-        exp.append({"e": e, "bullets": bl[:3]})
-    certs = [(c, _score(c["skills"], concepts)) for c in facts["certs"]]
-    lead = [(l, _score(l["skills"], concepts)) for l in facts["leadership"]]
+        if e.get("hide"):
+            continue
+        bl = [(b, _score(b["skills"], concepts), i) for i, b in enumerate(e["bullets"]) if not b.get("hide")]
+        if bl:
+            exp.append({"e": e, "bullets": bl[:3]})
+    certs = [(c, _score(c["skills"], concepts)) for c in facts["certs"] if not c.get("hide")]
+    lead = [(l, _score(l["skills"], concepts)) for l in facts["leadership"] if not l.get("hide")]
     return {"projects": projects, "exp": exp, "certs": certs, "lead": lead}
 
 def next_trim(st):
@@ -109,50 +115,58 @@ def location_line(job):
     city = re.split(r"[,(]", loc)[0].strip() if loc else ""
     return (f"Open to relocate to {esc(city)}" if city else "Open to relocate across India") + f" \\ · \\ {tail}"
 
-def render(facts, job, concepts, cmp, state, role):
+def macros(facts, job, concepts, cmp, state, role, overrides=None):
+    """Content for the engine's macros (same names as resume_engine/data/*.tex)."""
+    ov = overrides or {}
     idn = facts["identity"]
-    L = []
-    A = L.append
-    A("\\input{config/resume-config}")
-    for k, v in [("fullName", idn["name"]), ("jobTitle", f"MCA Student | Aspiring {role}"), ("emailAddr", idn["email"]),
-                 ("phoneNum", idn["phone"]), ("linkedinUser", idn["linkedin"]), ("githubUser", idn["github"]),
-                 ("portfolioUrl", idn["portfolio"])]:
-        A(f"\\newcommand{{\\{k}}}{{{esc(v) if k=='jobTitle' else v}}}")
-    A(f"\\newcommand{{\\locationLine}}{{{location_line(job)}}}")
-    A("\\begin{document}\n\\input{sections/header}")
-    A("\\section*{Profile}\n" + summary_text(facts, concepts, cmp, state, esc(role), esc(job.get("company", ""))))
-    A("\\section*{Technical Skills}\n" + " \\\\\n".join(skills_lines(facts, concepts, skill_status(facts))))
-    def proj_block():
-        o = ["\\section*{Featured Projects}"]
-        for p in state["projects"]:
-            q = p["p"]
-            right = f"\\href{{{q['link']}}}{{\\faGithub\\ Code}}" if q["link"] and not q["private"] else (f"\\textit{{{esc(q['meta'])}}}" if q["meta"] else "")
-            o.append(f"\\textbf{{{esc(q['title'])}}} \\hfill {right} \\\\[-9pt]\n\\resumeItemListStart")
-            o += [f"  \\item {esc(b[0]['text'])}" for b in p["bullets"]]
-            o.append("\\resumeItemListEnd")
-        return "\n".join(o)
-    def exp_block():
-        o = ["\\section*{Experience}"]
-        for e in state["exp"]:
-            o.append(f"\\resumeEntryTitle{{{esc(e['e']['title'])}}}{{{esc(e['e']['date'])}}}\n\\resumeItemListStart")
-            o += [f"  \\item {esc(b[0]['text'])}" for b in e["bullets"]]
-            o.append("\\resumeItemListEnd")
-        return "\n".join(o)
+    M = {}
+    M["fullName"] = idn["name"]; M["emailAddr"] = idn["email"]; M["phoneNum"] = idn["phone"]
+    M["linkedinUser"] = idn["linkedin"]; M["githubUser"] = idn["github"]; M["portfolioUrl"] = idn["portfolio"]
+    M["jobTitle"] = ov.get("job_title") or f"MCA Student | Aspiring {esc(role)}"
+    M["locationLine"] = ov.get("location_line") or location_line(job)
+    M["profileSummary"] = ov.get("summary") or summary_text(facts, concepts, cmp, state, esc(role), esc(job.get("company", "")))
+    M["skillsContent"] = " \\\\\n".join(skills_lines(facts, concepts, skill_status(facts)))
+    o = []
+    for p in state["projects"]:
+        q = p["p"]
+        right = f"\\href{{{q['link']}}}{{\\faGithub\\ Code}}" if q["link"] and not q.get("private") else (f"\\textit{{{esc(q['meta'])}}}" if q.get("meta") else "")
+        o.append(f"\\textbf{{{esc(q['title'])}}} \\hfill {right} \\\\[-9pt]\n\\resumeItemListStart")
+        o += [f"  \\item {esc(b[0]['text'])}" for b in p["bullets"]]
+        o.append("\\resumeItemListEnd")
+    M["projectsContent"] = "\n".join(o)
+    o = []
+    for e in state["exp"]:
+        o.append(f"\\resumeEntryTitle{{{esc(e['e']['title'])}}}{{{esc(e['e']['date'])}}}\n\\resumeItemListStart")
+        o += [f"  \\item {esc(b[0]['text'])}" for b in e["bullets"]]
+        o.append("\\resumeItemListEnd")
+    M["experienceContent"] = "\n".join(o)
+    M["educationContent"] = " \\\\[2pt]\n".join(
+        f"\\textbf{{{esc(x['school'])}}} --- {esc(x['detail'])} \\hfill \\textit{{{esc(x['date'])}}}" for x in facts.get("education", []))
+    M["certificationsContent"] = " · ".join(esc(c[0]["text"]) for c in state["certs"])
+    M["leadershipContent"] = ("\\begin{itemize}[leftmargin=1.15em, itemsep=1pt, topsep=1pt, parsep=0pt]\n"
+        + "\n".join(f"  \\item {l[0]['text']}" for l in state["lead"]) + "\n\\end{itemize}") if state["lead"] else ""
+    return M
+
+def job_tex(M, header):
+    out = [f"% {header}", "% Generated by jobbot in the same format as the other files in resume_engine/jobs/. Safe to edit by hand,",
+           "% then rebuild with: python -m jobbot build <main file>   (re-running tailor overwrites it)."]
+    for k, v in M.items():
+        out.append(f"\\renewcommand{{\\{k}}}{{%\n{v}%\n}}")
+    return "\n".join(out) + "\n"
+
+def main_tex(job_name, ai_heavy, has_cert, has_lead):
+    sec = ["header", "profile", "skills"] + (["projects", "experience"] if ai_heavy else ["experience", "projects"]) \
+          + ["education"] + (["certifications"] if has_cert else []) + (["leadership"] if has_lead else [])
+    return ("% Generated by jobbot - same assembly as resume_engine/main.tex\n\\input{config/resume-config}\n"
+            + "\n".join(f"\\input{{data/{d}}}" for d in ["personal", "profile", "skills", "experience", "projects", "education", "certifications", "leadership"])
+            + f"\n\\input{{jobs/{job_name}}}\n\\begin{{document}}\n"
+            + "\n".join(f"\\input{{sections/{s}}}" for s in sec) + "\n\\end{document}\n")
+
+def is_ai_heavy(concepts):
     cat_mass = {}
     for c, e in concepts.items():
         cat_mass[tx.category(c)] = cat_mass.get(tx.category(c), 0) + e["weight"]
-    total = sum(cat_mass.values()) or 1
-    ai_heavy = cat_mass.get("ai", 0) / total > 0.4
-    A(proj_block() + "\n" + exp_block() if ai_heavy else exp_block() + "\n" + proj_block())
-    A("\\section*{Education}")
-    A(" \\\\[2pt]\n".join(f"\\textbf{{{a}}} --- {b} \\hfill \\textit{{{c}}}" for a, b, c in EDU))
-    if state["certs"]:
-        A("\\section*{Certifications \\& Workshops}\n" + " · ".join(esc(c[0]["text"]) for c in state["certs"]))
-    if state["lead"]:
-        A("\\section*{Leadership \\& Community}\n\\begin{itemize}[leftmargin=1.15em, itemsep=1pt, topsep=1pt, parsep=0pt]\n"
-          + "\n".join(f"  \\item {l[0]['text']}" for l in state["lead"]) + "\n\\end{itemize}")
-    A("\\end{document}")
-    return "\n".join(L)
+    return cat_mass.get("ai", 0) / (sum(cat_mass.values()) or 1) > 0.4
 
 def compile_tex(tex_name, engine_dir, out_dir, cfg):
     env = dict(os.environ)
@@ -174,7 +188,7 @@ def compile_tex(tex_name, engine_dir, out_dir, cfg):
 def slug(s):
     return re.sub(r"[^a-z0-9]+", "_", s.lower()).strip("_")[:40] or "job"
 
-def tailor_resume(job, facts, cfg, root, build=True):
+def tailor_resume(job, facts, cfg, root, build=True, overrides=None):
     concepts = analyze(f"{job['title']}\n{job.get('description','')}")
     status = skill_status(facts)
     cmp = compare(concepts, status)
@@ -183,29 +197,32 @@ def tailor_resume(job, facts, cfg, root, build=True):
     root = Path(root).resolve()
     engine, out = root / "resume_engine", root / "output" / "resumes"
     base = f"{slug(job.get('company',''))}_{slug(role)}_{job.get('id','x')}"
-    tex_name, dropped, pages, ok, err = f"_{base}.tex", [], 0, False, ""
+    job_name, main_name = f"gen_{base}", f"main_gen_{base}"
+    ai_heavy = is_ai_heavy(concepts)
+    dropped, pages, ok, err = [], 0, False, ""
     for _ in range(60):
-        tex = render(facts, job, concepts, cmp, state, role)
-        (engine / tex_name).write_text(tex, encoding="utf-8")
+        M = macros(facts, job, concepts, cmp, state, role, overrides)
+        (engine / "jobs" / f"{job_name}.tex").write_text(job_tex(M, f"{job['title']} @ {job.get('company','')}"), encoding="utf-8")
+        (engine / f"{main_name}.tex").write_text(main_tex(job_name, ai_heavy, bool(state["certs"]), bool(state["lead"])), encoding="utf-8")
         if not build:
             break
-        ok, pages, err = compile_tex(tex_name, engine, out, cfg)
+        ok, pages, err = compile_tex(f"{main_name}.tex", engine, out, cfg)
         if not ok or pages <= 1:
             break
         step = next_trim(state)
         if not step:
             break
         dropped.append(step)
-    pdf = out / f"_{base}.pdf"
+    pdf = out / f"{main_name}.pdf"
     final = None
     if build and ok and pdf.exists():
         final = out / f"{base}.pdf"
         pdf.replace(final)
         for ext in (".log", ".aux", ".out"):
-            (out / f"_{base}{ext}").unlink(missing_ok=True)
+            (out / f"{main_name}{ext}").unlink(missing_ok=True)
     return {"concepts": concepts, "compare": cmp, "role": role, "pdf": str(final) if final else None,
-            "tex": str(engine / tex_name), "pages": pages, "dropped": dropped,
-            "built": bool(final), "error": "" if (ok or not build) else err}
+            "tex": str(engine / f"{main_name}.tex"), "job_tex": str(engine / "jobs" / f"{job_name}.tex"),
+            "pages": pages, "dropped": dropped, "built": bool(final), "error": "" if (ok or not build) else err}
 
 def cover_note(job, facts, cmp, state_projects=None):
     idn = facts["identity"]

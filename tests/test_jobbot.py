@@ -2,7 +2,7 @@ import base64, json, sys, unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from jobbot import taxonomy as tx, analyzer, github_profile, sources, tailor
+from jobbot import taxonomy as tx, analyzer, github_profile, sources, tailor, ui
 from jobbot.tracker import scam_flags
 
 FACTS = json.loads((ROOT / "profile" / "facts.json").read_text())
@@ -28,24 +28,50 @@ class Analyzer(unittest.TestCase):
         self.assertNotIn("sql", f)          # 'mysql' must not count as bare SQL
         self.assertNotIn("react", tx.find_concepts("reactive programming"))
 
+def _clean(r):
+    for k in ("tex", "job_tex"):
+        Path(r[k]).unlink(missing_ok=True)
+
 class Honesty(unittest.TestCase):
     def test_gaps_never_on_resume(self):
         job = {"id": "x", "title": "DevOps Intern", "company": "Z", "location": "", "description": JD}
         r = tailor.tailor_resume(job, FACTS, CFG, ROOT, build=False)
-        tex = Path(r["tex"]).read_text()
+        tex = Path(r["job_tex"]).read_text()
         self.assertIn("kubernetes", r["compare"]["gaps"])
-        skills = tex.split("Technical Skills")[1].split("Featured Projects")[0].split("Experience")[0]
+        skills = tex.split("renewcommand{\\skillsContent}")[1].split("renewcommand{\\experienceContent}")[0]
         for banned in ("Kubernetes", "Terraform", "AWS"):
             self.assertNotIn(banned, skills)
-        Path(r["tex"]).unlink()
+        _clean(r)
     def test_learning_is_labelled(self):
         job = {"id": "y", "title": "ML Intern", "company": "Z", "location": "", "description": "Python, NumPy, Pandas, scikit-learn"}
         r = tailor.tailor_resume(job, FACTS, CFG, ROOT, build=False)
-        tex = Path(r["tex"]).read_text()
+        tex = Path(r["job_tex"]).read_text()
         self.assertIn("Building skills in", tex); self.assertIn("NumPy", tex)
-        Path(r["tex"]).unlink()
+        _clean(r)
+    def test_engine_format(self):
+        job = {"id": "z", "title": "Full Stack Intern", "company": "Z", "location": "", "description": "React Node.js"}
+        r = tailor.tailor_resume(job, FACTS, CFG, ROOT, build=False)
+        main = Path(r["tex"]).read_text()
+        for needle in ("\\input{config/resume-config}", "\\input{data/personal}", "\\input{sections/header}", "\\input{jobs/gen_"):
+            self.assertIn(needle, main)
+        self.assertIn("\\renewcommand{\\profileSummary}", Path(r["job_tex"]).read_text())
+        _clean(r)
+    def test_hide_flag(self):
+        import copy
+        f = copy.deepcopy(FACTS); f["projects"][0]["hide"] = True
+        job = {"id": "h", "title": "AI Intern", "company": "Z", "location": "", "description": "LLM Next.js generative AI"}
+        r = tailor.tailor_resume(job, f, CFG, ROOT, build=False)
+        self.assertNotIn(FACTS["projects"][0]["title"].split(" — ")[0], Path(r["job_tex"]).read_text().split("projectsContent")[1])
+        _clean(r)
     def test_escape(self):
         self.assertEqual(tailor.esc("R&D 100% C#"), "R\\&D 100\\% C\\#")
+
+class Editor(unittest.TestCase):
+    def test_validation(self):
+        self.assertEqual(ui.validate_facts(FACTS), [])
+        bad = json.loads(json.dumps(FACTS)); bad["skills"]["notaskill"] = {"status": "proven"}; bad["skills"]["python"]["status"] = "expert"
+        errs = ui.validate_facts(bad)
+        self.assertTrue(any("notaskill" in e for e in errs) and any("expert" in e or "python" in e for e in errs))
 
 class GitHub(unittest.TestCase):
     def test_profile_evidence(self):

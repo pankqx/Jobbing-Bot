@@ -44,12 +44,14 @@ def cmd_analyze(a):
 def cmd_tailor(a):
     cfg, facts = load(); job = jd_from_args(a)
     job["id"] = job_id(job["title"], job["company"], job["url"])
-    r = tailor_resume(job, facts, cfg, ROOT, build=not a.no_build)
+    ov = {"summary": a.summary} if a.summary else None
+    r = tailor_resume(job, facts, cfg, ROOT, build=not a.no_build, overrides=ov)
     print(report_md(job["title"], job["company"], r["concepts"], r["compare"]))
     print("TeX:", r["tex"])
     if r["built"]: print("PDF:", r["pdf"], f"({r['pages']} page)")
     elif not a.no_build: print("PDF build failed:", r["error"])
     if r["dropped"]: print("Trimmed to fit one page:", "; ".join(r["dropped"]))
+    print("Editable engine files:", r["job_tex"], "and", r["tex"])
 
 def cmd_daily(a):
     cfg, facts = load(); tr = Tracker(ROOT)
@@ -133,6 +135,17 @@ def cmd_drafts(a):
         return tailor_resume(job, facts, cfg, ROOT, build=cfg["build_resumes"])["pdf"] or ""
     mailer.run(ROOT, cfg, facts, pdf_for, a.send, a.yes)
 
+def cmd_ui(a):
+    from . import ui
+    ui.serve(ROOT, a.port, not a.no_browser)
+
+def cmd_build(a):
+    """Rebuild a (hand-edited) engine main file, e.g. resume_engine/main_gen_xxx.tex or main_ai.tex"""
+    from .tailor import compile_tex
+    cfg, _ = load(); p = Path(a.tex).resolve(); eng = ROOT / "resume_engine"
+    ok, pages, err = compile_tex(p.name if p.parent == eng else str(p), eng, ROOT / "output" / "resumes", cfg)
+    print(("Built " + str(ROOT / "output" / "resumes" / (p.stem + ".pdf")) + f" ({pages} page(s))") if ok else "Build failed:\n" + err)
+
 def main():
     ap = argparse.ArgumentParser(prog="jobbot"); sp = ap.add_subparsers(dest="cmd", required=True)
     p = sp.add_parser("profile", help="scan GitHub, suggest skills for facts.json"); p.add_argument("--user"); p.set_defaults(fn=cmd_profile)
@@ -140,8 +153,11 @@ def main():
         p = sp.add_parser(name, help=f"{name} a job description")
         p.add_argument("--file"); p.add_argument("--text"); p.add_argument("--url")
         p.add_argument("--title"); p.add_argument("--company"); p.add_argument("--location")
-        if name == "tailor": p.add_argument("--no-build", action="store_true")
+        if name == "tailor":
+            p.add_argument("--no-build", action="store_true"); p.add_argument("--summary", help="your own Profile summary text")
         p.set_defaults(fn=fn)
+    p = sp.add_parser("ui", help="local web editor for every resume detail"); p.add_argument("--port", type=int, default=8765); p.add_argument("--no-browser", action="store_true"); p.set_defaults(fn=cmd_ui)
+    p = sp.add_parser("build", help="rebuild a hand-edited resume_engine/main_*.tex"); p.add_argument("tex"); p.set_defaults(fn=cmd_build)
     sp.add_parser("daily", help="fetch, match, tailor resumes, write digest").set_defaults(fn=cmd_daily)
     p = sp.add_parser("add-url"); p.add_argument("urls", nargs="+"); p.set_defaults(fn=cmd_add_url)
     p = sp.add_parser("mark"); p.add_argument("id"); p.add_argument("status", choices=["applied", "interview", "rejected", "ignore"]); p.set_defaults(fn=cmd_mark)

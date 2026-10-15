@@ -24,6 +24,18 @@ A skill or bullet can appear on a generated resume **only if it is in `profile/f
 - `python -m jobbot profile` scans your GitHub and *suggests* additions (strong evidence = dependency/config/language;
   weak = README mention only). It never edits facts.json; you decide. It also lists skills you claim with no GitHub evidence.
 
+## Editing your resume details (as much as you want)
+Three ways, all feeding the same source of truth:
+1. **Visual editor:** `python -m jobbot ui` opens http://127.0.0.1:8765 (local only). Edit identity, skills (proven/learning),
+   projects, every bullet, experience, education, certifications, leadership; reorder, hide, pin; paste a job description to see
+   coverage and gaps and build the PDF; optionally write your own Profile summary for that job.
+2. **Edit `profile/facts.json` directly** (it is documented at the top of the file). `"hide": true` removes an item from every resume,
+   `"pin": true` forces a project in.
+3. **Edit the generated LaTeX** after any run: each tailored resume is written as a normal engine job file
+   `resume_engine/jobs/gen_*.tex` + `resume_engine/main_gen_*.tex` (same format as `jobs/ai.tex`, `main_ai.tex`). Change anything, then
+   `python -m jobbot build resume_engine/main_gen_xxx.tex`. Your original engine files (`data/`, `sections/`, `config/`, `jobs/`) are all included
+   and still build as before.
+
 ## Setup
 ```
 python3 --version        # 3.9+, no pip packages needed
@@ -36,6 +48,8 @@ python3 --version        # 3.9+, no pip packages needed
 
 ## Commands
 ```
+python -m jobbot ui                            # visual editor + tailor/preview (local)
+python -m jobbot build resume_engine/main_x.tex  # rebuild a hand-edited resume
 python -m jobbot profile                       # scan GitHub, suggest facts.json additions
 python -m jobbot analyze --file jd.txt         # concepts needed, what you match, gaps to learn
 python -m jobbot tailor  --file jd.txt --title "AI Intern" --company KVP   # one-page tailored PDF
@@ -60,4 +74,4 @@ python -m jobbot drafts [--send --yes]         # cold-email drafts from contacts
 - Tests: `python -m unittest discover -s tests -v` (also run by GitHub Actions).
 
 ## Layout
-`jobbot/` code - `profile/facts.json` your verified facts - `resume_engine/` LaTeX layout - `config.json` - `tests/`
+`jobbot/` code - `profile/facts.json` your verified facts - `resume_engine/` your LaTeX resume engine (config/data/sections/jobs/main) - `jobbot/ui.py` visual editor - `config.json` - `tests/`

@@ -1,0 +1,36 @@
+% =============================================================
+% main.tex — assembles the resume from config/data/jobs/sections
+% =============================================================
+\input{config/resume-config}
+
+% ---- Data (defaults) ----
+\input{data/personal}
+\input{data/profile}
+\input{data/skills}
+\input{data/experience}
+\input{data/projects}
+\input{data/education}
+\input{data/certifications}
+
+% ---- Target role: uncomment exactly ONE line below ----
+% ---- Target role: uncomment exactly ONE line below ----
+%\input{jobs/fullstack}
+%\input{jobs/android}
+%\input{jobs/backend}
+%\input{jobs/devops}
+\input{jobs/bhash}
+
+% =============================================================
+\begin{document}
+
+\input{sections/header}
+\input{sections/profile}
+\input{sections/skills}
+\input{sections/experience}
+\input{sections/projects}
+\input{sections/education}
+\input{sections/certifications}
+\input{sections/leadership}
+\input{sections/additional}
+
+\end{document}
