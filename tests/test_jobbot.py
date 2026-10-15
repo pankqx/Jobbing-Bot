@@ -1,0 +1,77 @@
+import base64, json, sys, unittest
+from pathlib import Path
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from jobbot import taxonomy as tx, analyzer, github_profile, sources, tailor
+from jobbot.tracker import scam_flags
+
+FACTS = json.loads((ROOT / "profile" / "facts.json").read_text())
+CFG = json.loads((ROOT / "config.json").read_text())
+JD = """Key Responsibilities:
+Build REST APIs with Node.js and deploy with Docker and Kubernetes.
+Required Skills:
+Python, React, SQL
+Good to Have:
+AWS, Terraform
+"""
+
+class Analyzer(unittest.TestCase):
+    def test_levels(self):
+        c = analyzer.analyze(JD)
+        self.assertEqual(c["python"]["level"], "required")
+        self.assertEqual(c["aws"]["level"], "nice")
+        self.assertLess(c["aws"]["weight"], c["python"]["weight"])
+    def test_syntax_edge_cases(self):
+        f = tx.find_concepts("C#, .NET Core, Next.js, scikit-learn, PostgreSQL and MySQL")
+        for x in ("csharp", "aspnet", "nextjs", "sklearn", "postgresql", "mysql"):
+            self.assertIn(x, f)
+        self.assertNotIn("sql", f)          # 'mysql' must not count as bare SQL
+        self.assertNotIn("react", tx.find_concepts("reactive programming"))
+
+class Honesty(unittest.TestCase):
+    def test_gaps_never_on_resume(self):
+        job = {"id": "x", "title": "DevOps Intern", "company": "Z", "location": "", "description": JD}
+        r = tailor.tailor_resume(job, FACTS, CFG, ROOT, build=False)
+        tex = Path(r["tex"]).read_text()
+        self.assertIn("kubernetes", r["compare"]["gaps"])
+        skills = tex.split("Technical Skills")[1].split("Featured Projects")[0].split("Experience")[0]
+        for banned in ("Kubernetes", "Terraform", "AWS"):
+            self.assertNotIn(banned, skills)
+        Path(r["tex"]).unlink()
+    def test_learning_is_labelled(self):
+        job = {"id": "y", "title": "ML Intern", "company": "Z", "location": "", "description": "Python, NumPy, Pandas, scikit-learn"}
+        r = tailor.tailor_resume(job, FACTS, CFG, ROOT, build=False)
+        tex = Path(r["tex"]).read_text()
+        self.assertIn("Building skills in", tex); self.assertIn("NumPy", tex)
+        Path(r["tex"]).unlink()
+    def test_escape(self):
+        self.assertEqual(tailor.esc("R&D 100% C#"), "R\\&D 100\\% C\\#")
+
+class GitHub(unittest.TestCase):
+    def test_profile_evidence(self):
+        pkg = {"content": base64.b64encode(b'{"dependencies":{"react":"18","next":"14"}}').decode()}
+        def fake(url, accept=""):
+            if url.endswith("sort=pushed"): return [{"name": "app", "fork": False, "description": "uses Kubernetes someday", "topics": []}]
+            if url.endswith("/languages"): return {"TypeScript": 1}
+            if url.endswith("/readme"): return b"Planned: AWS deployment"
+            if url.endswith("package.json"): return pkg
+            raise RuntimeError("404")
+        p = github_profile.fetch_profile("u", fetch=fake)
+        ev = p["evidence"]
+        self.assertIn("app", ev["typescript"]["strong"]); self.assertIn("app", ev["react"]["strong"])
+        self.assertTrue(ev["aws"]["weak"] and not ev["aws"]["strong"])   # README mention is only weak evidence
+        strong, weak = github_profile.suggestions(p, {"skills": {}})
+        self.assertIn("aws", [c for c, _ in weak])
+
+class Sources(unittest.TestCase):
+    def test_jsonld(self):
+        page = '<script type="application/ld+json">{"@type":"JobPosting","title":"SDE Intern","hiringOrganization":{"name":"Acme"},"jobLocation":{"address":{"addressLocality":"Pune"}},"description":"<p>Python and React</p>"}</script>'
+        j = sources.parse_posting_html(page, "http://x")
+        self.assertEqual((j["title"], j["company"], j["location"]), ("SDE Intern", "Acme", "Pune"))
+        self.assertIn("Python and React", j["description"])
+    def test_scam(self):
+        self.assertTrue(scam_flags("Pay a registration fee for your offer letter", CFG["scam_patterns"]))
+        self.assertFalse(scam_flags("Stipend 15000 per month", CFG["scam_patterns"]))
+
+if __name__ == "__main__":
+    unittest.main()

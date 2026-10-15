@@ -1,0 +1,9 @@
+__pycache__/
+data/
+inbox.csv
+contacts.csv
+output/
+resume_engine/_*.tex
+resume_engine/*.aux
+resume_engine/*.log
+.env

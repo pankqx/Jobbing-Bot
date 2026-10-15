@@ -1,0 +1,577 @@
+{
+ "_README": "THIS FILE IS THE HONESTY GATE. A skill/bullet can only appear on a generated resume if it is here. Status 'proven' = you can explain it in an interview; 'learning' = you are actively learning it (shown as such). Edit this file as you learn; delete anything you cannot defend.",
+ "identity": {
+  "name": "K S PANKAJ",
+  "email": "pankqx@gmail.com",
+  "phone": "+91 XXXXX XXXXX",
+  "linkedin": "pankqz",
+  "github": "pankqx",
+  "portfolio": "pankqx.github.io/pank-os",
+  "degree_line": "MCA, St Aloysius Deemed to be University",
+  "batch": "2027"
+ },
+ "skills": {
+  "python": {
+   "status": "proven"
+  },
+  "javascript": {
+   "status": "proven"
+  },
+  "typescript": {
+   "status": "proven"
+  },
+  "java": {
+   "status": "proven"
+  },
+  "kotlin": {
+   "status": "proven"
+  },
+  "csharp": {
+   "status": "proven"
+  },
+  "sql": {
+   "status": "proven"
+  },
+  "html": {
+   "status": "proven"
+  },
+  "css": {
+   "status": "proven"
+  },
+  "nodejs": {
+   "status": "proven"
+  },
+  "express": {
+   "status": "proven"
+  },
+  "react": {
+   "status": "proven"
+  },
+  "nextjs": {
+   "status": "proven"
+  },
+  "angular": {
+   "status": "proven"
+  },
+  "rest": {
+   "status": "proven"
+  },
+  "aspnet": {
+   "status": "proven"
+  },
+  "auth": {
+   "status": "proven"
+  },
+  "apiint": {
+   "status": "proven"
+  },
+  "postgresql": {
+   "status": "proven"
+  },
+  "mysql": {
+   "status": "proven"
+  },
+  "mongodb": {
+   "status": "proven"
+  },
+  "sqlite": {
+   "status": "proven"
+  },
+  "firebase": {
+   "status": "proven"
+  },
+  "orm": {
+   "status": "proven"
+  },
+  "dbdesign": {
+   "status": "proven"
+  },
+  "git": {
+   "status": "proven"
+  },
+  "github": {
+   "status": "proven"
+  },
+  "docker": {
+   "status": "proven"
+  },
+  "linux": {
+   "status": "proven"
+  },
+  "deploy": {
+   "status": "proven"
+  },
+  "llm": {
+   "status": "proven"
+  },
+  "genai": {
+   "status": "proven"
+  },
+  "ai": {
+   "status": "proven"
+  },
+  "prompt": {
+   "status": "proven"
+  },
+  "llmapi": {
+   "status": "proven"
+  },
+  "dashboards": {
+   "status": "proven"
+  },
+  "dataviz": {
+   "status": "proven"
+  },
+  "dataclean": {
+   "status": "proven"
+  },
+  "debug": {
+   "status": "proven"
+  },
+  "logs": {
+   "status": "proven"
+  },
+  "agile": {
+   "status": "proven"
+  },
+  "android": {
+   "status": "proven"
+  },
+  "mvvm": {
+   "status": "proven"
+  },
+  "automation": {
+   "status": "proven"
+  },
+  "gsheets": {
+   "status": "proven"
+  },
+  "responsive": {
+   "status": "proven"
+  },
+  "problem": {
+   "status": "proven"
+  },
+  "dsa": {
+   "status": "learning"
+  },
+  "numpy": {
+   "status": "learning"
+  },
+  "pandas": {
+   "status": "learning"
+  },
+  "sklearn": {
+   "status": "learning"
+  },
+  "pytorch": {
+   "status": "learning"
+  },
+  "tensorflow": {
+   "status": "learning"
+  },
+  "excel": {
+   "status": "learning"
+  },
+  "powerbi": {
+   "status": "learning"
+  },
+  "tableau": {
+   "status": "learning"
+  },
+  "cybersec": {
+   "status": "learning"
+  },
+  "networking": {
+   "status": "learning"
+  },
+  "wireshark": {
+   "status": "learning"
+  },
+  "nmap": {
+   "status": "learning"
+  },
+  "siem": {
+   "status": "learning"
+  },
+  "firewall": {
+   "status": "learning"
+  },
+  "encryption": {
+   "status": "learning"
+  },
+  "statistics": {
+   "status": "learning"
+  },
+  "modeleval": {
+   "status": "learning"
+  },
+  "eda": {
+   "status": "learning"
+  }
+ },
+ "projects": [
+  {
+   "id": "paroh",
+   "title": "Paroh — HumanTwin AI: Consent-First Digital Twin for Students",
+   "link": "https://github.com/pankqx/paroh-twin",
+   "meta": "GATEWAYS 2026 hackathon",
+   "summary": "built Paroh, an AI digital-twin assistant for students (Next.js, TypeScript, hosted LLM), in a 24-hour hackathon",
+   "private": false,
+   "skills": [
+    "nextjs",
+    "typescript",
+    "react",
+    "llm",
+    "llmapi",
+    "genai",
+    "prompt",
+    "dashboards",
+    "dataviz",
+    "auth",
+    "statistics"
+   ],
+   "bullets": [
+    {
+     "text": "Built in a 24-hour hackathon (GATEWAYS 2026) with Next.js and TypeScript: journal data -> fact extraction -> user approval -> visual twin state -> what-if simulation -> spoken recommendation.",
+     "skills": [
+      "nextjs",
+      "typescript",
+      "react",
+      "genai"
+     ]
+    },
+    {
+     "text": "Wrote a twin engine with Monte Carlo what-if simulation and a fidelity score, wired a hosted LLM via OpenRouter, and demoed it to judges.",
+     "skills": [
+      "llm",
+      "llmapi",
+      "statistics",
+      "apiint"
+     ]
+    },
+    {
+     "text": "Turned journal and habit data into visual insights (workload heatmap, confidence scores, what-if simulations).",
+     "skills": [
+      "dashboards",
+      "dataviz"
+     ]
+    },
+    {
+     "text": "Designed a consent-first data flow: nothing enters the twin until the user approves it, keeping personal data under user control.",
+     "skills": [
+      "auth",
+      "cybersec"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zextractor",
+   "title": "zextractor — Python Lead-Generation Automation with Claude API",
+   "link": "https://github.com/pankqx/zextractor",
+   "meta": "",
+   "summary": "built a Python automation tool that exports public business data and drafts outreach with the Claude API",
+   "private": false,
+   "skills": [
+    "python",
+    "automation",
+    "llmapi",
+    "llm",
+    "prompt",
+    "apiint",
+    "dataclean"
+   ],
+   "bullets": [
+    {
+     "text": "Built a Python CLI that searches Google Maps for jewellery stores by location and exports publicly available business data to CSV.",
+     "skills": [
+      "python",
+      "automation",
+      "dataclean"
+     ]
+    },
+    {
+     "text": "Integrated the Claude API as an optional step that drafts personalized outreach openings from the collected data, with outputs validated manually.",
+     "skills": [
+      "llmapi",
+      "llm",
+      "prompt",
+      "genai",
+      "apiint",
+      "modeleval"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quizapp",
+   "title": "QuizApp — Full-Stack Online Examination Platform",
+   "link": "https://github.com/pankqx/QuizApp",
+   "meta": "ASP.NET Core MVC",
+   "summary": "built QuizApp, a full-stack ASP.NET Core exam platform with role-based access and an admin analytics dashboard",
+   "private": false,
+   "skills": [
+    "aspnet",
+    "csharp",
+    "orm",
+    "auth",
+    "sql",
+    "dashboards",
+    "dbdesign"
+   ],
+   "bullets": [
+    {
+     "text": "Built an ASP.NET Core MVC platform where Admins author quizzes and Students attempt them with instant, auto-graded scoring.",
+     "skills": [
+      "aspnet",
+      "csharp"
+     ]
+    },
+    {
+     "text": "Implemented claims-based, role-restricted authentication (Admin / Student) so users reach only the features their role allows.",
+     "skills": [
+      "auth",
+      "cybersec"
+     ]
+    },
+    {
+     "text": "Modeled the data with Entity Framework Core and a relational schema.",
+     "skills": [
+      "orm",
+      "dbdesign",
+      "sql"
+     ]
+    },
+    {
+     "text": "Added an Admin analytics dashboard summarizing quiz results.",
+     "skills": [
+      "dashboards",
+      "bi",
+      "reporting"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "eventzee",
+   "title": "EventZee — Role-Based Android Event Management App",
+   "link": "https://github.com/pankqx/EventZee",
+   "meta": "Kotlin, Firebase",
+   "summary": "built EventZee, a two-role Android event app on MVVM with Firebase Firestore",
+   "private": false,
+   "skills": [
+    "kotlin",
+    "android",
+    "mvvm",
+    "firebase"
+   ],
+   "bullets": [
+    {
+     "text": "Built a two-role (Student / Organiser) Kotlin app on MVVM with Firebase Firestore real-time sync.",
+     "skills": [
+      "kotlin",
+      "android",
+      "mvvm",
+      "firebase"
+     ]
+    },
+    {
+     "text": "Replaced manual, spreadsheet-based registration with sign-up, UPI payment confirmation and auto-generated QR e-tickets (ZXing).",
+     "skills": [
+      "automation",
+      "dataclean"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "prontopy",
+   "title": "ProntoPy — Python & DSA Learning Platform (React, Vite)",
+   "link": "",
+   "meta": "Hosted on Vercel",
+   "summary": "built ProntoPy, a React learning app that teaches DSA in Python",
+   "private": true,
+   "skills": [
+    "react",
+    "javascript",
+    "dsa",
+    "python",
+    "responsive",
+    "deploy"
+   ],
+   "bullets": [
+    {
+     "text": "Built a web app that teaches data structures and algorithms in Python from basics to interview level, with a roadmap, streak tracking and an in-browser Python playground.",
+     "skills": [
+      "react",
+      "javascript",
+      "dsa",
+      "python"
+     ]
+    },
+    {
+     "text": "Responsive, mobile-friendly interface hosted on Vercel; progress saved in the browser.",
+     "skills": [
+      "responsive",
+      "deploy"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tradingbot",
+   "title": "tradingb0t — Explainable Stock Research & Signals for Indian Markets",
+   "link": "https://github.com/pankqx/tradingbot",
+   "meta": "MCA project, in progress",
+   "summary": "am building tradingb0t, a stock research and explainable-signal platform for Indian markets",
+   "private": false,
+   "skills": [
+    "sqlite",
+    "dbdesign",
+    "bi",
+    "dashboards"
+   ],
+   "bullets": [
+    {
+     "text": "Designing a platform for personalized stock discovery and explainable trading signals (each signal shows why it was generated); first slice runs on simulated data with a SQLite (Postgres-ready) data layer.",
+     "skills": [
+      "sqlite",
+      "dbdesign",
+      "bi",
+      "dashboards"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "leavemgm",
+   "title": "Leave Management System (Angular, Node.js, MongoDB)",
+   "link": "https://github.com/pankqx/leavemgm",
+   "meta": "Academic project",
+   "summary": "built the Angular frontend of a leave management system on the MongoDB-Angular-Node.js stack",
+   "private": false,
+   "skills": [
+    "angular",
+    "javascript",
+    "html",
+    "css",
+    "mongodb",
+    "nodejs"
+   ],
+   "bullets": [
+    {
+     "text": "Academic project on the MongoDB-Angular-Node.js stack; built the Angular frontend, AWS deployment planned.",
+     "skills": [
+      "angular",
+      "mongodb",
+      "nodejs",
+      "javascript",
+      "html",
+      "css"
+     ]
+    }
+   ]
+  }
+ ],
+ "experience": [
+  {
+   "title": "Software Developer Intern — Prasanna Technologies Pvt. Ltd.",
+   "date": "Jun 2026",
+   "bullets": [
+    {
+     "text": "Built dynamic, configuration-driven forms and UI components for enterprise software used across the internal platform.",
+     "skills": [
+      "javascript",
+      "html",
+      "css"
+     ]
+    },
+    {
+     "text": "Debugged backend issues via log analysis, network tracing and PostgreSQL validation.",
+     "skills": [
+      "debug",
+      "logs",
+      "postgresql",
+      "dataclean"
+     ]
+    },
+    {
+     "text": "Worked in sprints using Git, Docker and Ubuntu.",
+     "skills": [
+      "git",
+      "docker",
+      "linux",
+      "agile"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Freelance Software Developer — House of Anaika",
+   "date": "May 2026",
+   "bullets": [
+    {
+     "text": "Built a Python tool that collects publicly available retailer contacts from Google Maps into structured CSV data.",
+     "skills": [
+      "python",
+      "automation",
+      "dataclean"
+     ]
+    },
+    {
+     "text": "Centralized operations using Zoho CRM and Google Sheets.",
+     "skills": [
+      "gsheets",
+      "reporting"
+     ]
+    },
+    {
+     "text": "Partnered with the business owner to restructure Shopify storefront organization and product catalogue management.",
+     "skills": [
+      "bi"
+     ]
+    }
+   ]
+  }
+ ],
+ "certs": [
+  {
+   "text": "Introduction to AI — IBM SkillsBuild (2025)",
+   "skills": [
+    "ai",
+    "genai"
+   ]
+  },
+  {
+   "text": "Programming in Python — Infosys Springboard (2025)",
+   "skills": [
+    "python"
+   ]
+  },
+  {
+   "text": "Introduction to Cybersecurity — NPTEL (2025)",
+   "skills": [
+    "cybersec",
+    "networking",
+    "encryption"
+   ]
+  }
+ ],
+ "leadership": [
+  {
+   "text": "\\textbf{Co-Founder, DAT Community} — open Discord community of developers, testers and AI/ML learners.",
+   "skills": [
+    "ai"
+   ]
+  },
+  {
+   "text": "\\textbf{Head of IT Team, GFGC Malur} — led the college IT team, supporting technical activities and events.",
+   "skills": []
+  },
+  {
+   "text": "\\textbf{Host \\& Coordinator, Eleven Bytes} — hosted and coordinated a coding event with participants from 25+ colleges.",
+   "skills": []
+  }
+ ]
+}

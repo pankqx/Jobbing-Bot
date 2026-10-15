@@ -1,0 +1,63 @@
+# jobbot
+
+A daily internship/job assistant for one person. It **finds** postings, **analyses the concepts** each role needs,
+**compares them with what you can actually prove** (your `profile/facts.json` + your GitHub), **tailors a one-page
+resume PDF**, blocks pay-for-offer-letter scams, tracks everything, and tells you which skills to learn next.
+
+**It never submits applications for you.** Auto-applying breaks LinkedIn/Internshala terms and gets accounts banned;
+you click Apply (about 2 minutes/day) using the shortlist, resume and cover note it prepares.
+
+## How it works
+```
+postings (inbox.csv / Adzuna API / RSS / page URLs)
+   -> scam + seniority + remote filter
+   -> concept extraction (103-concept taxonomy; required vs "good to have" weighting)
+   -> compare with profile/facts.json   => proven / learning / GAP, coverage %
+   -> tailored resume (LaTeX, auto-trimmed to ONE page) + cover note
+   -> daily digest + tracker.csv + "what to learn next" report
+```
+
+### The honesty gate
+A skill or bullet can appear on a generated resume **only if it is in `profile/facts.json`**.
+- `proven`: you can explain it in an interview. `learning`: shown as "Building skills in: ...".
+- Anything the job wants that you don't have is a **gap**: reported with a study hint, **never** written to the resume.
+- `python -m jobbot profile` scans your GitHub and *suggests* additions (strong evidence = dependency/config/language;
+  weak = README mention only). It never edits facts.json; you decide. It also lists skills you claim with no GitHub evidence.
+
+## Setup
+```
+python3 --version        # 3.9+, no pip packages needed
+# LaTeX with fontawesome5 for PDFs (TeX Live / MiKTeX). Without it you still get .tex + reports (set build_resumes false).
+```
+1. Edit `profile/facts.json` (your real skills/projects/bullets). Review every `status`.
+2. `config.json`: cities, excluded terms, scam patterns, `latex_cmd`. Optional job API: free key at developer.adzuna.com ->
+   set env `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` and `"adzuna": {"enabled": true}`.
+3. Optional: `GITHUB_TOKEN` (read-only) to include private repos in `profile`.
+
+## Commands
+```
+python -m jobbot profile                       # scan GitHub, suggest facts.json additions
+python -m jobbot analyze --file jd.txt         # concepts needed, what you match, gaps to learn
+python -m jobbot tailor  --file jd.txt --title "AI Intern" --company KVP   # one-page tailored PDF
+python -m jobbot add-url https://company.com/careers/job1 ...   # add postings (JSON-LD JobPosting pages)
+cp inbox.sample.csv inbox.csv                  # or paste postings: title,company,location,url,description
+python -m jobbot daily                         # fetch + match + tailor top 8 + digest in output/digests/
+python -m jobbot mark <id> applied             # track
+python -m jobbot gaps                          # most-requested skills you lack across all jobs seen
+python -m jobbot stats
+python -m jobbot drafts [--send --yes]         # cold-email drafts from contacts.csv (send: capped 8/day, needs Gmail App Password)
+```
+
+## Run it every morning
+- Windows Task Scheduler: daily 9:00, action `python -m jobbot daily`, start in this folder.
+- Linux/Mac: `0 9 * * * cd /path/to/jobbot && python3 -m jobbot daily`
+
+## Limits (be honest with yourself)
+- It cannot search "all jobs". It uses sources that permit programmatic access; LinkedIn/Internshala/Naukri are intentionally not scraped.
+  Paste those postings into `inbox.csv` or `add-url` (works for pages that publish schema.org JobPosting data).
+- Concept extraction is keyword/taxonomy based (fast, deterministic, auditable); unusual terms not in `jobbot/taxonomy.py` are missed - add them.
+- Cold email: a few personalised emails/day to real people. Never bulk-blast.
+- Tests: `python -m unittest discover -s tests -v` (also run by GitHub Actions).
+
+## Layout
+`jobbot/` code - `profile/facts.json` your verified facts - `resume_engine/` LaTeX layout - `config.json` - `tests/`

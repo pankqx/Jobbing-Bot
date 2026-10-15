@@ -1,0 +1,17 @@
+{
+  "daily_limit": 8,
+  "min_coverage": 35,
+  "email_cap_per_day": 8,
+  "build_resumes": true,
+  "latex_cmd": "pdflatex",
+  "latex_texinputs": "",
+  "preferred_cities": ["mangaluru", "mangalore", "bengaluru", "bangalore", "hyderabad", "pune"],
+  "exclude_terms": ["work from home", "wfh", "remote", "abroad", "dubai"],
+  "senior_terms": ["senior", "sr.", "lead ", "manager", "principal", "architect", "5+ years", "3+ years", "4+ years", "experienced"],
+  "scam_patterns": ["registration fee", "security deposit", "refundable", "training fee", "pay .{0,20}(offer letter|certificate)",
+    "processing fee", "offer letter fee", "joining fee", "pay to join", "earn .{0,15}per day", "whatsapp only",
+    "send money", "kit charges", "onboarding fee", "payment required", "paid internship program"],
+  "adzuna": {"enabled": false, "country": "in", "queries": ["python developer intern", "full stack intern", "ai ml intern", "data analyst intern", "software developer fresher"], "where": ["Bengaluru", "Hyderabad", "Pune", "Mangalore"]},
+  "rss_feeds": [],
+  "github_user": "pankqx"
+}
