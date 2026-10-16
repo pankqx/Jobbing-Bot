@@ -1,0 +1,6 @@
+[
+ {"id":"a1","title":"Artificial Intelligence Engineer (Intern)","company":"KVP","location":"Hyderabad, India","description":"Required Skills:\nPython, machine learning, TensorFlow, SQL, REST APIs\nGood to Have:\nDocker, AWS, LangChain"},
+ {"id":"b2","title":"Full Stack Developer Trainee","company":"Acme & Co","location":"","description":"Build UIs with React, Node.js and MongoDB. Experience with Git, JavaScript, HTML, CSS. Preferred: TypeScript, Next.js."},
+ {"id":"c3","title":"DevOps Intern","company":"Z","location":"Pune","description":"Docker, Kubernetes, CI/CD, Linux, Terraform required. Good to have: Python, AWS."},
+ {"id":"d4","title":"Cybersecurity Analyst","company":"SecCo","location":"Mangaluru","description":"Network security, OWASP, Linux, Python scripting, SIEM. Nice to have: Wireshark."}
+]

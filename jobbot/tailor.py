@@ -8,12 +8,16 @@ from .analyzer import analyze, compare, skill_status
 
 CAT_ORDER = ["lang", "frontend", "backend", "db", "ai", "data", "security", "devops", "cs", "mobile"]
 
+_ESC = {"\\": "\\textbackslash{}", "&": "\\&", "%": "\\%", "$": "\\$", "#": "\\#", "_": "\\_",
+        "{": "\\{", "}": "\\}", "~": "\\~{}", "^": "\\^{}"}
+
 def esc(s):
-    s = s.replace("->", "\x00ARROW\x00")
-    for a, b in [("\\", "\\textbackslash{}"), ("&", "\\&"), ("%", "\\%"), ("$", "\\$"), ("#", "\\#"),
-                 ("_", "\\_"), ("{", "\\{"), ("}", "\\}"), ("~", "\\~{}"), ("^", "\\^{}")]:
-        s = s.replace(a, b)
-    return s.replace("\x00ARROW\x00", "$\\rightarrow$")
+    """LaTeX-escape in a single pass ('->' becomes an arrow)."""
+    return "$\\rightarrow$".join("".join(_ESC.get(ch, ch) for ch in part) for part in s.split("->"))
+
+def mdinline(s):
+    """Escape text, then turn **bold** into \\textbf{bold}."""
+    return "".join(("\\textbf{" + esc(p) + "}") if i % 2 else esc(p) for i, p in enumerate(s.split("**")))
 
 def clean_role(title):
     t = re.sub(r"\(.*?\)|\[.*?\]", "", title)
@@ -98,7 +102,7 @@ def summary_text(facts, concepts, cmp, state, role, company):
     names = lambda ids, n: ", ".join(tx.name(x) for x in ids[:n])
     best = state["projects"][0]["p"] if state["projects"] else None
     proven = cmp["proven"] or [c for c, s in skill_status(facts).items() if s == "proven"][:6]
-    t = "MCA student (2027 batch) who builds working software end to end"
+    t = f"MCA student ({facts['identity'].get('batch', '2027')} batch) who builds working software end to end"
     if best: t += f": I {best['summary']}"
     t += f". Hands-on with {names(proven, 7)}."
     if cmp["learning"]:
@@ -106,10 +110,10 @@ def summary_text(facts, concepts, cmp, state, role, company):
     t += f" Keen to contribute as {role}" + (f" at {company}" if company else "") + " and learn from an experienced team."
     return esc(t)
 
-def location_line(job):
+def location_line(job, batch="2027"):
     loc = (job.get("location") or "").strip()
     intern = bool(re.search(r"intern|trainee", f"{job.get('title','')} {job.get('description','')}", re.I))
-    tail = "Open to a 6-month internship" if intern else "Available for full-time roles from 2027"
+    tail = "Open to a 6-month internship" if intern else "Available for full-time roles from " + str(batch)
     if re.search(r"mangal", loc, re.I):
         return f"Mangaluru, Karnataka \\ · \\ {tail}"
     city = re.split(r"[,(]", loc)[0].strip() if loc else ""
@@ -123,8 +127,8 @@ def macros(facts, job, concepts, cmp, state, role, overrides=None):
     M["fullName"] = idn["name"]; M["emailAddr"] = idn["email"]; M["phoneNum"] = idn["phone"]
     M["linkedinUser"] = idn["linkedin"]; M["githubUser"] = idn["github"]; M["portfolioUrl"] = idn["portfolio"]
     M["jobTitle"] = ov.get("job_title") or f"MCA Student | Aspiring {esc(role)}"
-    M["locationLine"] = ov.get("location_line") or location_line(job)
-    M["profileSummary"] = ov.get("summary") or summary_text(facts, concepts, cmp, state, esc(role), esc(job.get("company", "")))
+    M["locationLine"] = ov.get("location_line") or location_line(job, idn.get("batch", "2027"))
+    M["profileSummary"] = ov.get("summary") or summary_text(facts, concepts, cmp, state, role, job.get("company", ""))
     M["skillsContent"] = " \\\\\n".join(skills_lines(facts, concepts, skill_status(facts)))
     o = []
     for p in state["projects"]:
@@ -144,7 +148,7 @@ def macros(facts, job, concepts, cmp, state, role, overrides=None):
         f"\\textbf{{{esc(x['school'])}}} --- {esc(x['detail'])} \\hfill \\textit{{{esc(x['date'])}}}" for x in facts.get("education", []))
     M["certificationsContent"] = " · ".join(esc(c[0]["text"]) for c in state["certs"])
     M["leadershipContent"] = ("\\begin{itemize}[leftmargin=1.15em, itemsep=1pt, topsep=1pt, parsep=0pt]\n"
-        + "\n".join(f"  \\item {l[0]['text']}" for l in state["lead"]) + "\n\\end{itemize}") if state["lead"] else ""
+        + "\n".join(f"  \\item {mdinline(l[0]['text'])}" for l in state["lead"]) + "\n\\end{itemize}") if state["lead"] else ""
     return M
 
 def job_tex(M, header):

@@ -1,0 +1,69 @@
+name: Daily job run
+# Finds jobs, scores them, builds tailored PDFs, and EMAILS you a digest. It never applies anywhere.
+# OFF SWITCH: repo Settings > Secrets and variables > Actions > Variables > AUTOMATION = off
+on:
+  schedule: [{ cron: "30 3 * * *" }]   # 03:30 UTC = 09:00 IST
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: daily, cancel-in-progress: false }
+jobs:
+  daily:
+    if: ${{ vars.AUTOMATION != 'off' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      FACTS_JSON: ${{ secrets.FACTS_JSON }}
+      TRACKER_KEY: ${{ secrets.TRACKER_KEY }}
+      CONTACTS_CSV: ${{ secrets.CONTACTS_CSV }}
+      ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+      ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+      GMAIL_USER: ${{ secrets.GMAIL_USER }}
+      GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+      DIGEST_TO: ${{ secrets.DIGEST_TO }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Install LaTeX
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended texlive-fonts-extra
+      - name: Load your private facts (falls back to the public sample)
+        run: |
+          if [ -n "$FACTS_JSON" ]; then echo "$FACTS_JSON" | base64 -d > profile/facts.json; echo "using private facts"; else echo "FACTS_JSON not set - using sample facts"; fi
+          if [ -n "$CONTACTS_CSV" ]; then printf '%s\n' "$CONTACTS_CSV" > contacts.csv; fi
+      - name: Restore encrypted tracker
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/tracker.enc
+          key: tracker-${{ github.run_id }}
+          restore-keys: tracker-
+      - name: Decrypt tracker
+        run: |
+          if [ -f .cache/tracker.enc ] && [ -n "$TRACKER_KEY" ]; then
+            mkdir -p data && openssl enc -d -aes-256-cbc -pbkdf2 -pass env:TRACKER_KEY -in .cache/tracker.enc -out data/tracker.csv || rm -f data/tracker.csv
+          fi
+      - name: Find jobs, tailor resumes, write digest
+        run: python -m jobbot daily
+      - name: Cold-email drafts
+        run: |
+          if [ -f contacts.csv ]; then python -m jobbot drafts; fi
+      - name: Email the digest to you
+        run: |
+          if [ -n "$GMAIL_USER" ] && [ -n "$GMAIL_APP_PASSWORD" ] && [ -n "$DIGEST_TO" ]; then
+            python -m jobbot mail-digest
+          else
+            echo "Email secrets not set - nothing sent (on a public repo the digest is not stored anywhere)"
+          fi
+      - name: Encrypt tracker
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p .cache
+          if [ -n "$TRACKER_KEY" ] && [ -f data/tracker.csv ]; then openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:TRACKER_KEY -in data/tracker.csv -out .cache/tracker.enc; fi
+      - name: Save encrypted tracker
+        if: ${{ !cancelled() }}
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/tracker.enc
+          key: tracker-${{ github.run_id }}

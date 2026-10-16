@@ -9,6 +9,7 @@ from . import taxonomy as tx
 from .analyzer import skill_status, analyze, compare
 from .tailor import tailor_resume
 from .tracker import job_id
+from .paths import facts_path, facts_write_path
 
 STATUSES = {"proven", "learning"}
 
@@ -34,7 +35,7 @@ def save_facts(root, f):
     errs = validate_facts(f)
     if errs:
         return {"ok": False, "errors": errs}
-    p = Path(root) / "profile" / "facts.json"
+    p = facts_write_path(root)
     if p.exists():
         shutil.copy(p, p.with_suffix(".json.bak"))
     p.write_text(json.dumps(f, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -42,7 +43,7 @@ def save_facts(root, f):
 
 def handle_tailor(payload, root):
     cfg = json.loads((Path(root) / "config.json").read_text())
-    facts = json.loads((Path(root) / "profile" / "facts.json").read_text())
+    facts = json.loads(facts_path(root).read_text(encoding="utf-8"))
     job = {"title": payload.get("title") or "Role", "company": payload.get("company", ""),
            "location": payload.get("location", ""), "description": payload.get("description", ""), "url": ""}
     job["id"] = job_id(job["title"], job["company"], job["description"][:200])
@@ -72,7 +73,7 @@ def make_handler(root, port):
             if not self._ok_host(): return self._send(403, "{}")
             p = unquote(self.path.split("?")[0])
             if p == "/": return self._send(200, HTML, "text/html; charset=utf-8")
-            if p == "/api/facts": return self._send(200, (root / "profile" / "facts.json").read_text(encoding="utf-8"))
+            if p == "/api/facts": return self._send(200, facts_path(root).read_text(encoding="utf-8"))
             if p == "/api/taxonomy":
                 return self._send(200, json.dumps([{"id": k, "name": v[1], "category": tx.CATEGORIES[v[0]]} for k, v in tx.T.items()]))
             if p.startswith("/files/"):

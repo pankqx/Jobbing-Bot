@@ -1,5 +1,5 @@
 {
- "_README": "THIS FILE IS THE HONESTY GATE and the single place to edit your resume details (or use: python -m jobbot ui). A skill/bullet can appear on a generated resume only if it is here. skill status: 'proven' = you can explain it in an interview; 'learning' = shown as 'Building skills in'. Per item flags: \"hide\": true removes it from every resume; project \"pin\": true always includes it. Bullet/project/cert 'skills' are concept ids from jobbot/taxonomy.py and decide when they are chosen.",
+ "_README": "Your resume facts. This is the honesty gate: a skill/bullet can appear on a generated resume ONLY if it is here. skill status: 'proven' = you can explain it in an interview; 'learning' = shown as 'Building skills in'. Per item: \"hide\": true removes it everywhere; project \"pin\": true always includes it. Use **bold** in text fields. Bullet/project/cert 'skills' are concept ids from jobbot/taxonomy.py and decide when they are picked. Edit on the website (data stays in your browser) or in profile/facts.json (git-ignored, stays on your machine).",
  "identity": {
   "name": "K S PANKAJ",
   "email": "pankqx@gmail.com",
@@ -560,17 +560,17 @@
  ],
  "leadership": [
   {
-   "text": "\\textbf{Co-Founder, DAT Community} — open Discord community of developers, testers and AI/ML learners.",
+   "text": "**Co-Founder, DAT Community** — open Discord community of developers, testers and AI/ML learners.",
    "skills": [
     "ai"
    ]
   },
   {
-   "text": "\\textbf{Head of IT Team, GFGC Malur} — led the college IT team, supporting technical activities and events.",
+   "text": "**Head of IT Team, GFGC Malur** — led the college IT team, supporting technical activities and events.",
    "skills": []
   },
   {
-   "text": "\\textbf{Host \\& Coordinator, Eleven Bytes} — hosted and coordinated a coding event with participants from 25+ colleges.",
+   "text": "**Host & Coordinator, Eleven Bytes** — hosted and coordinated a coding event with participants from 25+ colleges.",
    "skills": []
   }
  ],

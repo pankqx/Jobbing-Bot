@@ -7,4 +7,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
       - run: python -m unittest discover -s tests -v
+      - name: Website taxonomy is in sync with Python
+        run: python tools/export_taxonomy.py && git diff --exit-code docs/taxonomy.json
+      - name: JS core matches Python output
+        run: node tests/parity.test.js

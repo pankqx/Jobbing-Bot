@@ -5,7 +5,7 @@ sys.path.insert(0, str(ROOT))
 from jobbot import taxonomy as tx, analyzer, github_profile, sources, tailor, ui
 from jobbot.tracker import scam_flags
 
-FACTS = json.loads((ROOT / "profile" / "facts.json").read_text())
+FACTS = json.loads((ROOT / "profile" / "facts.sample.json").read_text())
 CFG = json.loads((ROOT / "config.json").read_text())
 JD = """Key Responsibilities:
 Build REST APIs with Node.js and deploy with Docker and Kubernetes.
@@ -98,6 +98,37 @@ class Sources(unittest.TestCase):
     def test_scam(self):
         self.assertTrue(scam_flags("Pay a registration fee for your offer letter", CFG["scam_patterns"]))
         self.assertFalse(scam_flags("Stipend 15000 per month", CFG["scam_patterns"]))
+
+
+
+class Automation(unittest.TestCase):
+    def test_gather_survives_a_failing_source(self):
+        import tempfile
+        cfg = dict(CFG, rss_feeds=["https://invalid.invalid/feed"], job_urls=["javascript:alert(1)", "file:///etc/passwd"])
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(sources.gather(d, cfg), [])   # nothing crashes, unsafe URL schemes are ignored
+
+    def test_digest_email(self):
+        import os, tempfile, smtplib
+        from unittest import mock
+        from jobbot import mailer
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "output" / "digests").mkdir(parents=True)
+            (Path(d) / "output" / "digests" / "2026-01-01.md").write_text("# hi")
+            sent = []
+            class FakeSMTP:
+                def __init__(self, *a, **k): pass
+                def __enter__(self): return self
+                def __exit__(self, *a): return False
+                def login(self, u, p): sent.append(("login", u))
+                def send_message(self, m): sent.append(("msg", m["To"], m["Subject"]))
+            env = {"GMAIL_USER": "a@x.com", "GMAIL_APP_PASSWORD": "p", "DIGEST_TO": "b@x.com"}
+            with mock.patch.dict(os.environ, env), mock.patch.object(smtplib, "SMTP_SSL", FakeSMTP):
+                mailer.send_digest(d, "2026-01-01")
+            self.assertIn(("msg", "b@x.com", "jobbot digest 2026-01-01"), sent)
+            with mock.patch.dict(os.environ, {"GMAIL_USER": "", "GMAIL_APP_PASSWORD": "", "DIGEST_TO": ""}):
+                with self.assertRaises(SystemExit):
+                    mailer.send_digest(d)
 
 if __name__ == "__main__":
     unittest.main()

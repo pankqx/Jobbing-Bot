@@ -47,3 +47,22 @@ def run(root, cfg, facts, resume_pdf_for, send=False, yes=False):
             w.writerow([today, c["email"], c["company"]])
         today_n += 1; print("sent ->", c["email"])
     print(f"{n} draft(s) in output/drafts/")
+
+
+def send_digest(root, today=None):
+    """Email today's digest (+ tailored PDFs + cold-email drafts) to YOU. Needs GMAIL_USER, GMAIL_APP_PASSWORD, DIGEST_TO."""
+    root = Path(root); today = today or dt.date.today().isoformat()
+    user, pw, to = (os.getenv(k, "") for k in ("GMAIL_USER", "GMAIL_APP_PASSWORD", "DIGEST_TO"))
+    if not (user and pw and to):
+        raise SystemExit("Set GMAIL_USER, GMAIL_APP_PASSWORD and DIGEST_TO to email the digest.")
+    dg = root / "output" / "digests" / f"{today}.md"
+    body = dg.read_text(encoding="utf-8") if dg.exists() else "No digest was produced today."
+    msg = EmailMessage(); msg["From"], msg["To"] = user, to; msg["Subject"] = f"jobbot digest {today}"
+    msg.set_content(body)
+    files = sorted((root / "output" / "resumes").glob("*.pdf"))[:10] + sorted((root / "output" / "drafts").glob("*.txt"))[:10]
+    for f in files:
+        kind = ("application", "pdf") if f.suffix == ".pdf" else ("text", "plain")
+        msg.add_attachment(f.read_bytes(), maintype=kind[0], subtype=kind[1], filename=f.name)
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ssl.create_default_context()) as s:
+        s.login(user, pw); s.send_message(msg)
+    print(f"Digest emailed to {to} with {len(files)} attachment(s)")

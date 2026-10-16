@@ -5,12 +5,13 @@ from .analyzer import analyze, compare, skill_status, report_md
 from .tailor import tailor_resume, cover_note
 from .tracker import Tracker, job_id, scam_flags, excluded
 from . import sources, github_profile, mailer
+from .paths import facts_path
 
 ROOT = Path(__file__).resolve().parent.parent
 TODAY = dt.date.today().isoformat()
 
 def load():
-    return json.loads((ROOT / "config.json").read_text()), json.loads((ROOT / "profile" / "facts.json").read_text())
+    return json.loads((ROOT / "config.json").read_text()), json.loads(facts_path(ROOT).read_text(encoding="utf-8"))
 
 def jd_from_args(a):
     if a.url:
@@ -163,5 +164,6 @@ def main():
     p = sp.add_parser("mark"); p.add_argument("id"); p.add_argument("status", choices=["applied", "interview", "rejected", "ignore"]); p.set_defaults(fn=cmd_mark)
     sp.add_parser("stats").set_defaults(fn=cmd_stats)
     sp.add_parser("gaps", help="most-requested skills you lack").set_defaults(fn=cmd_gaps)
+    sp.add_parser("mail-digest", help="email today's digest + PDFs to yourself").set_defaults(fn=lambda a: mailer.send_digest(ROOT))
     p = sp.add_parser("drafts"); p.add_argument("--send", action="store_true"); p.add_argument("--yes", action="store_true"); p.set_defaults(fn=cmd_drafts)
     a = ap.parse_args(); a.fn(a)

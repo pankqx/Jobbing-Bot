@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jobbot</title>
+<meta name="description" content="Tailor an honest one-page resume to any job description. Your data stays in your browser.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">jobbot <span class="muted">resume tailor</span></div>
+  <nav id="tabs" role="tablist">
+    <button data-tab="tailor" class="on">Tailor</button>
+    <button data-tab="edit">My facts</button>
+    <button data-tab="tracker">Tracker</button>
+    <button data-tab="github">GitHub scan</button>
+    <button data-tab="auto">Automation</button>
+    <button data-tab="data">Data</button>
+  </nav>
+</header>
+<div id="toast" role="status" aria-live="polite"></div>
+<main>
+  <section id="tab-tailor"></section>
+  <section id="tab-edit" hidden></section>
+  <section id="tab-tracker" hidden></section>
+  <section id="tab-github" hidden></section>
+  <section id="tab-auto" hidden></section>
+  <section id="tab-data" hidden></section>
+</main>
+<footer class="muted small">Your facts, tracker and token never leave this browser (localStorage). This site never submits applications for you.</footer>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -13,5 +13,6 @@
     "send money", "kit charges", "onboarding fee", "payment required", "paid internship program"],
   "adzuna": {"enabled": false, "country": "in", "queries": ["python developer intern", "full stack intern", "ai ml intern", "data analyst intern", "software developer fresher"], "where": ["Bengaluru", "Hyderabad", "Pune", "Mangalore"]},
   "rss_feeds": [],
+  "job_urls": [],
   "github_user": "pankqx"
 }

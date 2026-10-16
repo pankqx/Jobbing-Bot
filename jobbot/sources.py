@@ -82,5 +82,23 @@ def parse_posting_html(page, url=""):
 def from_url(url, fetch=http_get):
     return parse_posting_html(fetch(url), url)
 
+def from_job_urls(urls, fetch=http_get):
+    """Career/posting pages that publish schema.org JobPosting data (the page owner's own markup)."""
+    out = []
+    for u in urls:
+        try:
+            if u.lower().startswith(("http://", "https://")):
+                out.append(from_url(u, fetch))
+        except Exception as e:
+            print(f"  skipped {u}: {e}")
+    return out
+
 def gather(root, cfg):
-    return from_inbox(root) + from_rss(cfg.get("rss_feeds", [])) + from_adzuna(cfg)
+    got = []
+    for name, fn in (("inbox", lambda: from_inbox(root)), ("rss", lambda: from_rss(cfg.get("rss_feeds", []))),
+                     ("adzuna", lambda: from_adzuna(cfg)), ("job_urls", lambda: from_job_urls(cfg.get("job_urls", [])))):
+        try:
+            got += fn() or []
+        except Exception as e:
+            print(f"  source {name} failed: {e}")
+    return got

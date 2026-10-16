@@ -7,6 +7,23 @@ resume PDF**, blocks pay-for-offer-letter scams, tracks everything, and tells yo
 **It never submits applications for you.** Auto-applying breaks LinkedIn/Internshala terms and gets accounts banned;
 you click Apply (about 2 minutes/day) using the shortlist, resume and cover note it prepares.
 
+## The website (GitHub Pages) - `docs/`
+Live at **https://pankqx.github.io/jobbot/** once Pages is enabled (Settings -> Pages -> Source: **GitHub Actions**).
+Paste a job description -> coverage, gaps, and a one-page A4 resume preview -> **Print / Save as PDF**, or download the
+engine-format `.tex` files. Tabs: Tailor, My facts (edit everything), Tracker + "what to learn next", GitHub scan, Automation, Data (export/import).
+- **Privacy:** the site is static and public, but your facts, tracker and optional GitHub token live only in *your* browser (localStorage).
+  The repo ships `profile/facts.sample.json` (masked phone) - your real data is never committed (`profile/facts.json` is git-ignored).
+- `docs/core.js` is a JavaScript port of the Python analyser/tailor; `node tests/parity.test.js` proves both give identical output.
+
+## Daily automation (GitHub Actions) - with an off switch
+`.github/workflows/daily.yml` runs at 09:00 IST: fetch -> score -> tailored PDFs -> cold-email drafts -> **digest emailed to you**.
+It never applies anywhere. Because this repo is public, nothing personal is posted in Issues or artifacts; the digest goes by email only.
+- **Turn OFF:** Settings -> Secrets and variables -> Actions -> Variables -> `AUTOMATION` = `off` (delete it or set `on` to resume).
+  Or Actions -> Daily job run -> Disable workflow.
+- **Secrets:** `FACTS_JSON` (base64 of your facts; the site's Automation tab has a copy button), `TRACKER_KEY` (any passphrase; encrypts the seen-jobs list),
+  `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `DIGEST_TO`; optional `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `CONTACTS_CSV`.
+- Job sources for the cloud run: Adzuna (enable in `config.json`), `rss_feeds`, and `job_urls` (career pages that publish schema.org JobPosting data).
+
 ## How it works
 ```
 postings (inbox.csv / Adzuna API / RSS / page URLs)
@@ -41,7 +58,7 @@ Three ways, all feeding the same source of truth:
 python3 --version        # 3.9+, no pip packages needed
 # LaTeX with fontawesome5 for PDFs (TeX Live / MiKTeX). Without it you still get .tex + reports (set build_resumes false).
 ```
-1. Edit `profile/facts.json` (your real skills/projects/bullets). Review every `status`.
+1. `cp profile/facts.sample.json profile/facts.json`, then edit it (your real skills/projects/bullets; git-ignored). Review every `status`. Or edit on the website and use Data -> Export.
 2. `config.json`: cities, excluded terms, scam patterns, `latex_cmd`. Optional job API: free key at developer.adzuna.com ->
    set env `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` and `"adzuna": {"enabled": true}`.
 3. Optional: `GITHUB_TOKEN` (read-only) to include private repos in `profile`.

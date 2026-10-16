@@ -9,3 +9,5 @@ profile/facts.json.bak
 resume_engine/*.aux
 resume_engine/*.log
 .env
+/profile/facts.json
+/docs/facts.sample.json
