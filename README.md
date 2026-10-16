@@ -1,4 +1,4 @@
-# jobbot
+# jobbot (Jobbing-Bot)
 
 A daily internship/job assistant for one person. It **finds** postings, **analyses the concepts** each role needs,
 **compares them with what you can actually prove** (your `profile/facts.json` + your GitHub), **tailors a one-page
@@ -8,7 +8,7 @@ resume PDF**, blocks pay-for-offer-letter scams, tracks everything, and tells yo
 you click Apply (about 2 minutes/day) using the shortlist, resume and cover note it prepares.
 
 ## The website (GitHub Pages) - `docs/`
-Live at **https://pankqx.github.io/jobbot/** once Pages is enabled (Settings -> Pages -> Source: **GitHub Actions**).
+Live at **https://pankqx.github.io/Jobbing-Bot/** once Pages is enabled (Settings -> Pages -> Source: **GitHub Actions**).
 Paste a job description -> coverage, gaps, and a one-page A4 resume preview -> **Print / Save as PDF**, or download the
 engine-format `.tex` files. Tabs: Tailor, My facts (edit everything), Tracker + "what to learn next", GitHub scan, Automation, Data (export/import).
 - **Privacy:** the site is static and public, but your facts, tracker and optional GitHub token live only in *your* browser (localStorage).

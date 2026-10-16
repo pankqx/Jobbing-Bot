@@ -228,7 +228,7 @@
   document.addEventListener("click", e => { if (e.target.id === "gh-add" && S.gh) { for (const s of Object.keys(S.gh.strongAll)) if (!S.facts.skills[s] && JB.tax.T[s]) S.facts.skills[s] = { status: "learning" }; saveFacts(); toast("Added - promote to proven in My facts once you can explain them"); renderGithub(); } });
 
   // ---------- AUTOMATION ----------
-  const REPO = "pankqx/jobbot";
+  const REPO = "pankqx/Jobbing-Bot";
   function b64(s) { return btoa(String.fromCharCode(...new TextEncoder().encode(s))); }
   function renderAuto() {
     $("#tab-auto").innerHTML = `<div class="card"><h2>Daily automation (GitHub Actions)</h2>
